@@ -4,7 +4,7 @@ All notable changes to the Zlux Server Framework package will be documented in t
 This repo is part of the app-server Zowe Component, and the change logs here may appear on Zowe.org in that section.
 
 ## 3.7.0
-- Security: Improved session handling when a user logs in.
+- Security: Improved session handling when a user logs in. [(#761)](https://github.com/zowe/zlux-server-framework/pull/761)
 
 ## 3.6.0
 - Security: HTTP request bodies that arrive with a `Content-Encoding` header are no longer decompressed by default, and are rejected with HTTP 415. This applies to the body parsers the server installs for its own services, for dataservices that call `context.addBodyParseMiddleware`, and for the configuration dataservice. Set `components.app-server.node.inflate: true` in `zowe.yaml` to restore decompression of gzip/deflate request bodies. Updating Node.js to a current security release remains recommended. [(#751)](https://github.com/zowe/zlux-server-framework/pull/751)
