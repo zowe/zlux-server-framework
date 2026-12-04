@@ -127,13 +127,27 @@ describe('webauth login rate limiting', function () {
     };
   }
 
+  // Stands in for an express-session session: regenerate() replaces
+  // req.session with an empty session under a new, non-enumerable id.
+  function makeSession(req) {
+    const session = {
+      regenerate(callback) {
+        req.session = makeSession(req);
+        callback();
+      }
+    };
+    Object.defineProperty(session, 'id', { value: 'test-session-' + Math.random() });
+    return session;
+  }
+
   function makeReq(ip, username) {
-    return {
+    const req = {
       ip,
       body: { username, password: 'whatever' },
-      session: { id: 'test-session-' + Math.random() },
       zluxData: { webApp: { authServiceHandleMaps: {} }, plugin: {} }
     };
+    req.session = makeSession(req);
+    return req;
   }
 
   function makeRes() {
