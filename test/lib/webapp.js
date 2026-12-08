@@ -199,5 +199,48 @@ describe('webapp', function () {
       });
       fallbackHandler(req, res, function () {});
     });
+
+    for (const rbac of [false, true]) {
+      it(`provides the agent host through the authenticated server route when RBAC is ${rbac ? 'enabled' : 'disabled'}`, async function () {
+        const config = webApp.options.componentConfig.dataserviceAuthentication;
+        const previousRbac = config.rbac;
+        let server;
+        try {
+          config.rbac = rbac;
+          const routes = [];
+          const register = sinon.stub(webApp, '_installRootService').callsFake(function (url, method, handler, options) {
+            routes.push({ url, handler, options });
+          });
+          const use = sinon.stub(webApp.expressApp, 'use');
+          try {
+            webApp.installRootServices();
+          } finally {
+            register.restore();
+            use.restore();
+          }
+          assert.strictEqual(routes.some(route => route.url === '/server/proxies'), false);
+          const serverRoute = routes.find(route => route.url === '/server');
+          assert.strictEqual(serverRoute.options.needAuth, true);
+
+          const app = require('express')();
+          app.use('/server', serverRoute.handler);
+          server = http.createServer(app);
+          await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+          const response = await new Promise((resolve, reject) => {
+            http.get(`http://127.0.0.1:${server.address().port}/server/environment`, res => {
+              let body = '';
+              res.setEncoding('utf8');
+              res.on('data', chunk => { body += chunk; });
+              res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(body) }));
+            }).on('error', reject);
+          });
+          assert.strictEqual(response.status, 200);
+          assert.strictEqual(response.body.agent.host, 'localhost');
+        } finally {
+          if (server) await new Promise(resolve => server.close(resolve));
+          config.rbac = previousRbac;
+        }
+      });
+    }
   });
 });

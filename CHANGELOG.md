@@ -4,6 +4,7 @@ All notable changes to the Zlux Server Framework package will be documented in t
 This repo is part of the app-server Zowe Component, and the change logs here may appear on Zowe.org in that section.
 
 ## 2.18.7
+- Security: Removed the unauthenticated `/server/proxies` endpoint. The effective agent hostname is available as `agent.host` from the authenticated `/server/environment` endpoint; terminal plugins must be updated before this change is deployed.
 - Enhancement: Verify RBAC is enabled for instance and site scope plugin configuration updating.
 - Enhancement: Terminal proxy now supports per-component `allowList` and `allowPorts` configuration under `components.tn3270-ng2`, `components.vt-ng2` and `components.tn5250-ng2` in `zowe.yaml`. When defined, only connections to listed hostnames and ports are permitted. All hostnames and ports are still allowed when the lists are not defined [(#759)](https://github.com/zowe/zlux-server-framework/pull/759)
 - Bugfix: The Referer-based proxy fallback in the catch-all error handler now enforces authentication before forwarding a request to an external-type plugin proxy. [(#756)](https://github.com/zowe/zlux-server-framework/pull/756)
