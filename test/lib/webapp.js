@@ -199,5 +199,55 @@ describe('webapp', function () {
       });
       fallbackHandler(req, res, function () {});
     });
+
+    for (const rbac of [false, true]) {
+      it(`limits environment values when RBAC is ${rbac ? 'enabled' : 'disabled'}`, async function () {
+        const config = webApp.options.componentConfig.dataserviceAuthentication;
+        const previousRbac = config.rbac;
+        const previousCredential = process.env.TEST_PRIVATE_CREDENTIAL;
+        const previousLaunchComponents = process.env.ZWE_LAUNCH_COMPONENTS;
+        let server;
+        try {
+          config.rbac = rbac;
+          process.env.TEST_PRIVATE_CREDENTIAL = 'sensitive-value';
+          process.env.ZWE_LAUNCH_COMPONENTS = 'app-server';
+          let serverRouter;
+          const register = sinon.stub(webApp, '_installRootService').callsFake(function (url, method, handler) {
+            if (url === '/server') serverRouter = handler;
+          });
+          const use = sinon.stub(webApp.expressApp, 'use');
+          try {
+            webApp.installRootServices();
+          } finally {
+            register.restore();
+            use.restore();
+          }
+
+          const app = require('express')();
+          app.use('/server', serverRouter);
+          server = http.createServer(app);
+          await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+          const response = await new Promise((resolve, reject) => {
+            http.get(`http://127.0.0.1:${server.address().port}/server/environment`, res => {
+              let body = '';
+              res.setEncoding('utf8');
+              res.on('data', chunk => { body += chunk; });
+              res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(body) }));
+            }).on('error', reject);
+          });
+          assert.strictEqual(response.status, 200);
+          assert.strictEqual(response.body.userEnvironment.TEST_PRIVATE_CREDENTIAL, undefined);
+          assert.strictEqual(response.body.userEnvironment.ZWE_LAUNCH_COMPONENTS, 'app-server');
+          assert.strictEqual(response.body.userEnvironment.GATEWAY_PORT, 7554);
+        } finally {
+          if (server) await new Promise(resolve => server.close(resolve));
+          config.rbac = previousRbac;
+          if (previousCredential === undefined) delete process.env.TEST_PRIVATE_CREDENTIAL;
+          else process.env.TEST_PRIVATE_CREDENTIAL = previousCredential;
+          if (previousLaunchComponents === undefined) delete process.env.ZWE_LAUNCH_COMPONENTS;
+          else process.env.ZWE_LAUNCH_COMPONENTS = previousLaunchComponents;
+        }
+      });
+    }
   });
 });
