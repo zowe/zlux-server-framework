@@ -10,6 +10,7 @@ This repo is part of the app-server Zowe Component, and the change logs here may
 - Bugfix: The Referer-based proxy fallback in the catch-all error handler now enforces authentication before forwarding a request to an external-type plugin proxy. [(#756)](https://github.com/zowe/zlux-server-framework/pull/756)
 
 ## 2.18.6
+- Security: RBAC is now enforced for WebSocket dataservices, which use the 'GET' method for SAF profiles. Previously WebSocket upgrade requests could bypass the RBAC authorization check. [(#722)](https://github.com/zowe/zlux-server-framework/pull/722)
 - Security: Improved how the server derives its internal secrets, so that unpredictable values are always used. [(#719)](https://github.com/zowe/zlux-server-framework/pull/719)
 - Security: Remove obsolete 'encryption.js' file which was a thin wrapper for `node:crypto` functions, some of which have already been removed from node starting version 22. Users of this api should migrate to using `node:crypto` directly. [(#706)](https://github.com/zowe/zlux-server-framework/pull/706)
 
