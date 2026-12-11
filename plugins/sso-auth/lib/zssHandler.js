@@ -305,7 +305,8 @@ class ZssHandler {
   }
   
   _makeProfileName(reqUrl, method) {
-    let path = url.parse(reqUrl).pathname;
+    // originalUrl is a relative path, so strip any query or fragment rather than parsing it as an absolute URL
+    let path = reqUrl.split(/[?#]/)[0];
     if (path.endsWith('/.websocket')) {
       path = path.slice(0, -'/.websocket'.length);
     }
