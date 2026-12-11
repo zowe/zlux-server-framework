@@ -5,6 +5,7 @@ This repo is part of the app-server Zowe Component, and the change logs here may
 
 ## 3.7.0
 
+- Security: Updated `node-forge` to 1.4.4.
 - Security: Improved validation of resource names in the configuration dataservice. [(#752)](https://github.com/zowe/zlux-server-framework/pull/752)
 
 ## 3.6.0
