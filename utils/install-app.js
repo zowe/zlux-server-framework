@@ -99,17 +99,39 @@ function cleanup() {
   logger.warn(`ZWED0147W`); //logger.warn(`Cleanup not yet implemented`);
 }
 
+const SAFE_IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+function isSafeIdentifier(identifier) {
+  return typeof identifier === 'string'
+    && SAFE_IDENTIFIER_PATTERN.test(identifier)
+    && !identifier.includes('..');
+}
+
+function resolveWithinDir(baseDir, fileName) {
+  const base = path.resolve(baseDir);
+  const resolved = path.resolve(base, fileName);
+  if (path.dirname(resolved) !== base) {
+    throw new Error(`Resolved path for ${fileName} is outside of ${baseDir}`);
+  }
+  return resolved;
+}
+
 function addToServer(appDir, installDir) {
   try {
     let pluginDefinition = JSON.parse(fs.readFileSync(path.join(appDir,'pluginDefinition.json')));
+    if (!isSafeIdentifier(pluginDefinition.identifier)) {
+      throw new Error(`Invalid plugin identifier in pluginDefinition.json`);
+    }
     logger.info(`ZWED0109I`, pluginDefinition.identifier); //logger.info(`Registering App (ID=${pluginDefinition.identifier}) with App Server`);
-    let locatorJSONString =
-        `{\n"identifier": "${pluginDefinition.identifier}",\n"pluginLocation": "${appDir.replace(/\\/g,'\\\\')}"\n}`;
+    let locatorJSONString = JSON.stringify({
+      identifier: pluginDefinition.identifier,
+      pluginLocation: appDir
+    }, null, 2);
     let destination;
     if(calledViaCLI){
-      destination = path.join(pluginsDir, pluginDefinition.identifier+'.json');
+      destination = resolveWithinDir(pluginsDir, pluginDefinition.identifier+'.json');
     } else {
-      destination = path.join(installDir, pluginDefinition.identifier+'.json');
+      destination = resolveWithinDir(installDir, pluginDefinition.identifier+'.json');
     }
     logger.debug('ZWED0286I', destination, locatorJSONString); //logger.debug(`Writing plugin locator file to ${destination}, contents=\n${locatorJSONString}`);
     fs.writeFile(destination, locatorJSONString, {mode: FILE_WRITE_MODE}, (err)=> {
@@ -251,6 +273,7 @@ if(calledViaCLI){
 }
 
 module.exports.addToServer = addToServer;
+module.exports.isSafeIdentifier = isSafeIdentifier;
 module.exports.isFile = isFile;
 
 /*
