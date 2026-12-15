@@ -4,6 +4,7 @@ All notable changes to the Zlux Server Framework package will be documented in t
 This repo is part of the app-server Zowe Component, and the change logs here may appear on Zowe.org in that section.
 
 ## 2.18.7
+- Security: `/server/environment` now exposes only the supported environment values when RBAC is enabled, rather than the entire process environment.
 - Security: Updated `node-forge` to 1.4.4.
 - Enhancement: Verify RBAC is enabled for instance and site scope plugin configuration updating.
 - Enhancement: Terminal proxy now supports per-component `allowList` and `allowPorts` configuration under `components.tn3270-ng2`, `components.vt-ng2` and `components.tn5250-ng2` in `zowe.yaml`. When defined, only connections to listed hostnames and ports are permitted. All hostnames and ports are still allowed when the lists are not defined [(#759)](https://github.com/zowe/zlux-server-framework/pull/759)
