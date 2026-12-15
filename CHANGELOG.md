@@ -4,6 +4,7 @@ All notable changes to the Zlux Server Framework package will be documented in t
 This repo is part of the app-server Zowe Component, and the change logs here may appear on Zowe.org in that section.
 
 ## 2.18.7
+- Security: HTTP request bodies that arrive with a `Content-Encoding` header are no longer decompressed by default, and are rejected with HTTP 415. This applies to the body parsers the server installs for its own services, for dataservices that call `context.addBodyParseMiddleware`, and for the configuration dataservice. Set `components.app-server.node.inflate: true` in `zowe.yaml` to restore decompression of gzip/deflate request bodies.
 - Security: `/server/environment` now exposes only the supported environment values when RBAC is enabled, rather than the entire process environment.
 - Security: Updated `node-forge` to 1.4.4.
 - Enhancement: Verify RBAC is enabled for instance and site scope plugin configuration updating.
