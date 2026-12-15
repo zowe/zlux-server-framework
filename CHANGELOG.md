@@ -4,6 +4,7 @@ All notable changes to the Zlux Server Framework package will be documented in t
 This repo is part of the app-server Zowe Component, and the change logs here may appear on Zowe.org in that section.
 
 ## 2.18.7
+- Security: Reject configuration resource names containing slashes and encode slashes in stored names.
 - Security: `/server/environment` now exposes only the supported environment values when RBAC is enabled, rather than the entire process environment.
 - Security: Updated `node-forge` to 1.4.4.
 - Enhancement: Verify RBAC is enabled for instance and site scope plugin configuration updating.
